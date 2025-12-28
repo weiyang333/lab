@@ -1,0 +1,120 @@
+
+
+<template>
+    <vue-particles
+        id="tsparticles"
+        :particlesInit="particlesInit"
+        :particlesLoaded="particlesLoaded"
+        :options="config"
+    />
+    <div class="formContainer">
+            <h3>智慧实验室管理平台</h3>
+            <el-form
+                ref="ruleFormRef"
+                :model="ruleForm"
+                :rules="rules"
+                label-width="120px"
+                class="ruleForm">
+                <el-form-item label="用户名" prop="username">
+                    <el-input v-model="ruleForm.username" />
+                </el-form-item>
+                <el-form-item label="密码" prop="password">
+                    <el-input v-model="ruleForm.password" />
+                </el-form-item>
+                 <el-form-item>
+                <el-button type="primary" @click="submitForm(ruleFormRef)">
+                    登录
+                </el-button>
+                </el-form-item>
+            </el-form>
+    </div>
+</template>
+
+<script setup>
+import {useUserStore} from '../store/useUserStore.js'
+import {useRouter} from 'vue-router'
+import {ref,reactive} from 'vue'
+import { loadSlim } from "tsparticles-slim"
+import { config } from '@/util/config.js'
+import axios from 'axios'
+import { ElMessage } from 'element-plus'
+
+//粒子配置
+const particlesInit = async engine => {
+    //await loadFull(engine);
+    await loadSlim(engine);
+};
+
+const particlesLoaded = async container => {
+    // console.log("Particles container loaded", container);
+};
+
+//ref获取表单对象
+const ruleFormRef = ref()
+const ruleForm = reactive({
+    username:"",
+    password:""
+})
+
+const rules = reactive({
+    username: [
+    { required: true, message: '请输入用户名', trigger: 'blur' },
+  ],
+     password: [
+    { required: true, message: '请输入密码', trigger: 'blur' },
+  ],
+})
+
+const {changeUser} = useUserStore()
+
+const router = useRouter()
+
+//登录回调
+const submitForm = async(formEl)=> {
+    if (!formEl) return
+    await formEl.validate(async(valid) => {
+    if (valid) {
+       const res=  await axios.post(`/adminapi/users/login`,ruleForm)
+       let {code,data} = res.data
+       if(code === 200) {
+        changeUser(data)
+        router.push("/")
+       }else {
+            ElMessage.error('用户名密码不匹配')
+       }
+
+    } else {
+      console.log('error submit!')
+    }
+  })
+
+}
+
+    
+</script>
+
+<style lang="scss" scoped>
+.formContainer {
+    width: 500px;
+    height: 300px;
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%,-50%);
+    color: white;
+    text-shadow: 2px 2px 5px black;
+    text-align: center;
+    .ruleForm {
+        margin-top: 50px;
+    }
+    h3 {
+        font-size: 40px;
+    }
+    //vue3中的深度标签
+    :deep(.el-form-item__label){
+        color: white;
+        font-size: 16px;
+        font-weight: 700;
+    }
+}
+</style>

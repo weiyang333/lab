@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smu.labsystem.dao.UserMapper">
+    <select id="getUserList" resultMap="result">
+        SELECT
+            id,username,roleId,is_default
+        FROM users
+        <where>
+            <if test="username!=null">
+                and username=#{username}
+            </if>
+            <if test="password!=null">
+                and password = #{password}
+            </if>
+        </where>
+    </select>
+
+    <resultMap id="result" type="com.smu.labsystem.pojo.User">
+        <id column="id" property="id"></id>
+        <result column="username" property="username"></result>
+        <result column="roleId" property="roleId"></result>
+        <result column="is_default" property="is_default"></result>
+        <association property="role" select="getRole" column="roleId" javaType="com.smu.labsystem.pojo.Role">
+
+        </association>
+    </resultMap>
+    <select id="getRole" resultType="com.smu.labsystem.pojo.Role">
+        SELECT *
+        FROM roles
+        where id=#{any_id}
+    </select>
+
+    <insert id="addUserList" parameterType="com.smu.labsystem.pojo.User">
+<!--        insert into users(username,password) values (#{username},#{password})-->
+        insert into users
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="username!=null">
+                username,
+            </if>
+            <if test="password!=null">
+                password,
+            </if>
+            <if test="roleId!=null">
+                roleId,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="username!=null">
+                #{username},
+            </if>
+            <if test="password!=null">
+                #{password},
+            </if>
+            <if test="roleId!=null">
+                #{roleId},
+            </if>
+        </trim>
+    </insert>
+
+    <update id="updateUserList">
+        update users
+<!--        这里用来判断传入的值是否为空-->
+        <set>
+            <if test="username!=null">
+                username=#{username},
+            </if>
+            <if test="password!=null">
+                password=#{password},
+            </if>
+            <if test="roleId!=null">
+            roleId=#{roleId},
+        </if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteUserList">
+        delete from users
+        where id=#{id}
+    </delete>
+</mapper>
